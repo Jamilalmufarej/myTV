@@ -15,7 +15,8 @@ body{background:#000;color:var(--ink);font:400 1rem/1.5 Plex,"Segoe UI",Tahoma,s
 button,input{font:inherit;color:inherit;border:0;background:none;text-align:start}
 button{cursor:pointer}h1,h2,h3,b{font-weight:700}small{font-size:1rem;color:var(--dim)}
 #yt,#yt iframe,#shield,#cover,#inter,#splash,#night{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;border:0}
-.ytm #shield{display:none}
+.ytm #shield,.tap #shield{display:none}
+#taphint{position:fixed;right:1rem;left:1rem;bottom:calc(4vh + env(safe-area-inset-bottom));padding:.8rem 1rem;border-radius:.8rem;background:var(--amb);color:#1B1200;font-weight:700;text-align:center;pointer-events:none}
 .logo{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;width:2.6em;height:2.6em;border-radius:50%;overflow:hidden;color:#fff;font-weight:700}
 .logo img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
 #bug{position:fixed;top:5vmin;display:flex;flex-direction:column;align-items:center;opacity:.88;pointer-events:none;font-size:1.5rem}
@@ -66,7 +67,7 @@ input:focus{box-shadow:0 0 0 .2rem var(--amb)}
 .cell{position:absolute;top:.2rem;bottom:.2rem;padding:.3rem .8rem;border-radius:.5rem;background:var(--card);border-left:3px solid var(--bg);overflow:hidden;white-space:nowrap}.cell b,.cell small{display:block;overflow:hidden;text-overflow:ellipsis;font-weight:600;line-height:1.5}.cell small{font-weight:400}.cell.on{background:#2C4475}.cell.full{right:0;width:100%}
 .gline{position:absolute;top:0;right:calc(13rem + .4rem);left:.4rem;height:100%;pointer-events:none}.gline i{position:absolute;top:0;bottom:0;width:3px;background:#FF5470}
 .gbody{display:block}.gbody .gline{height:auto;bottom:auto;min-height:100%}
-@media(max-width:700px){#panel{width:100vw;padding-right:1rem;padding-left:1rem}.gname{width:4.4rem}.gname span:last-child{display:none}.gline{right:calc(4.4rem + .4rem)}
+@media(max-width:700px){#panel{width:100vw;background:var(--bg);padding-right:1rem;padding-left:1rem}.gname{width:4.4rem}.gname span:last-child{display:none}.gline{right:calc(4.4rem + .4rem)}
 #bar{right:3vw;left:3vw;padding:.8rem 1rem}.bnum{font-size:2.2rem}#bar>.logo{font-size:1.1rem}.binfo h2{font-size:1.25rem}.inext{display:block}.inext img{width:100%;margin-bottom:1rem}.inext h2{font-size:1.4rem}.cnum{font-size:4rem}#cover h1{font-size:1.8rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -74,7 +75,7 @@ input:focus{box-shadow:0 0 0 .2rem var(--amb)}
 <div id="shield"></div><div id="cover"></div><div id="inter" hidden></div>
 <div id="bug" hidden></div><div id="clock"></div><div id="bar" hidden></div>
 <div id="touch" hidden><button data-k="up">القناة التالية</button><button data-k="down">القناة السابقة</button><button data-k="play" id="tplay">إيقاف</button><button data-k="list">القنوات</button><button data-k="guide">الدليل</button><button data-k="options">الخيارات</button><button data-k="settings">الإعدادات</button><button data-k="full">ملء الشاشة</button></div>
-<div id="num" hidden></div>
+<div id="taphint" hidden>اضغط زر التشغيل في وسط الفيديو</div><div id="num" hidden></div>
 <div id="splash" hidden><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="26" fill="#15233F"/><g fill="none" stroke="#FFB52E" stroke-width="10" stroke-linecap="round"><circle cx="74" cy="53" r="17"/><path d="M91 53v14c0 34-66 38-66 2"/></g><path d="M69 44.500l15 8.500-15 8.500z" fill="#F3F6FF"/><circle cx="64" cy="21" r="5.500" fill="#F3F6FF"/><circle cx="82" cy="21" r="5.500" fill="#F3F6FF"/></svg><h1>قنواتي</h1><p>اضغط موافق للتشغيل</p></div>
 <div id="night" hidden>تصبح على خير. اضغط أي زر للعودة.</div>
 <div id="panel" hidden></div><button id="ytexit" hidden>العودة إلى قنواتي</button><div id="toast" role="status" hidden></div>
@@ -415,7 +416,8 @@ input:focus{box-shadow:0 0 0 .2rem var(--amb)}
     c("UCtPrkXdtCM5DACLufB9jbsA", "MrBallen", N),
     c("UCHnyfMqiRRG1u-2MsSQLbXA", "Veritasium", N),
     c("UCY1kMZp36IQSyNx_9h4mpCg", "Mark Rober", N),
-    c("UC0Ize0RLIbGdH5x4wI45G-A", "Drew Binsky", N)
+    c("UC0Ize0RLIbGdH5x4wI45G-A", "Drew Binsky", N),
+    c("UCSOVM5sKSmk9TJDjWeDECbg", "ساندوتش ورقي", P)
   ];
   var SUGGEST = [
     c("UC-4KnPMmZzwAzW7SbVATUZQ", "AJ+ كبريت", D),
@@ -536,6 +538,13 @@ input:focus{box-shadow:0 0 0 .2rem var(--amb)}
   if (!S.channels.length && !S.gone.length) {
     S.channels = SEEDS.map(newChannel);
     S.last = S.channels[0].id;
+    S.ver = 2;
+    save();
+  }
+  if ((S.ver || 1) < 2) {
+    const n = SEEDS[SEEDS.length - 1];
+    if (!S.channels.some((c2) => c2.src.some((s) => s.k === n.src[0].k))) S.channels.push(newChannel(n));
+    S.ver = 2;
     save();
   }
   var lib = {};
@@ -803,6 +812,7 @@ input:focus{box-shadow:0 0 0 .2rem var(--amb)}
     P2.pick = pick || null;
     S.last = c2.id;
     save();
+    tapMode(false);
     closeInter();
     cover();
     drawBug();
@@ -939,6 +949,8 @@ input:focus{box-shadow:0 0 0 .2rem var(--amb)}
           setTimeout(fetchAll, 1500);
         }
       }
+      P2.ever = true;
+      tapMode(false);
       uncover();
       $("splash").hidden = true;
       awake(true);
@@ -1059,6 +1071,18 @@ input:focus{box-shadow:0 0 0 .2rem var(--amb)}
       bar(true);
     }
   }
+  var TOUCH = !!(window.matchMedia && matchMedia("(pointer: coarse)").matches && navigator.maxTouchPoints);
+  var tapping = false;
+  function tapMode(on) {
+    if (tapping === on) return;
+    tapping = on;
+    document.body.classList.toggle("tap", on);
+    $("taphint").hidden = !on;
+    if (on) {
+      uncover();
+      bar(false);
+    }
+  }
   setInterval(() => {
     const t = /* @__PURE__ */ new Date();
     $("clock").textContent = clock(t / 1e3);
@@ -1082,9 +1106,12 @@ input:focus{box-shadow:0 0 0 .2rem var(--amb)}
       if (P2.sec % 5 === 4) keepPos();
     } else if (navigator.onLine && !document.hidden) {
       const w = Date.now() - Math.max(P2.began, P2.started ? P2.stateAt : 0);
-      if (!P2.started && w > 5e3 && P2.state === -1 && $("splash").hidden && !(navigator.userActivation && navigator.userActivation.hasBeenActive)) $("splash").hidden = false;
+      if (!P2.started && w > 4e3 && P2.state !== 3 && $("splash").hidden && !tapping) {
+        if (TOUCH) tapMode(true);
+        else if (!P2.ever) $("splash").hidden = false;
+      }
       if (!P2.started && w > 4e3 && P2.state === 3) uncover();
-      if (!P2.started && w > 45e3 && $("splash").hidden) fail(0);
+      if (!P2.started && w > 45e3 && $("splash").hidden && !tapping) fail(0);
       if (P2.started && P2.state === 3 && w > 4e4) play(P2.id, P2.pos);
     }
     body();
@@ -1373,7 +1400,7 @@ input:focus{box-shadow:0 0 0 .2rem var(--amb)}
     },
     add() {
       const r = (ui.res || []).filter((x) => ui.type === "all" || x.type === ui.type);
-      return head("إضافة قناة", S.key ? "اكتب اسماً أو الصق أي رابط من يوتيوب" : "الصق رابط قائمة، أو رابط قناة فيه /channel/UC. البحث بالاسم يحتاج مفتاح API.") + '<div class="search"><input id="f-q" data-in="q" type="search" enterkeyhint="search" placeholder="اسم أو رابط" value="' + esc(ui.q) + '">' + btn("search", "", "بحث", "chip on") + "</div>" + (ui.msg ? '<p class="note">' + esc(ui.msg) + "</p>" : "") + (ui.res && ui.res.length ? chips("type", ui.type, [["all", "الكل"], ["ch", "قنوات"], ["pl", "قوائم"], ["live", "مباشر"]]) : "") + '<div class="list">' + r.map((x) => btn("page", "result:" + ui.res.indexOf(x), logo({ name: x.name, src: [x], logo: x.logo }) + '<span class="rt">' + esc(x.name) + "<small>" + esc(x.sub) + "</small></span>")).join("") + "</div>";
+      return head("إضافة قناة", S.key ? "اكتب اسماً أو الصق أي رابط من يوتيوب" : "الصق رابط قائمة، أو رابط قناة فيه /channel/UC. البحث بالاسم يحتاج مفتاح API.") + '<div class="search"><input id="f-q" data-in="q" type="search" enterkeyhint="search" placeholder="اسم أو رابط" value="' + esc(ui.q) + '">' + btn("search", "", "بحث", "chip on") + "</div>" + (ui.msg ? '<p class="note">' + esc(ui.msg) + "</p>" : "") + (S.key ? "" : row("page", "key", "إضافة مفتاح API", "", "مجاني، ويفتح البحث بالاسم")) + (ui.res && ui.res.length ? chips("type", ui.type, [["all", "الكل"], ["ch", "قنوات"], ["pl", "قوائم"], ["live", "مباشر"]]) : "") + '<div class="list">' + r.map((x) => btn("page", "result:" + ui.res.indexOf(x), logo({ name: x.name, src: [x], logo: x.logo }) + '<span class="rt">' + esc(x.name) + "<small>" + esc(x.sub) + "</small></span>")).join("") + "</div>";
     },
     result(i) {
       const x = ui.res[+i];
